@@ -1,0 +1,19 @@
+# Manual administration and acceptance tests
+
+Use a clean Developer Edition org. Do not use client data or a production org.
+
+1. Setup > Object Manager > Case > Page Layouts. Add Service Category, SLA Due and Escalated to the default layout; make the last two read-only in the layout. For admin visibility, check field-level security. Create a Consulting support process and record type if desired; select available Case statuses, assign the layout and grant access to the test profile. Verify Case create/edit from the UI.
+2. Setup > Permission Sets > Service CRM User. Assign to a compatible test user (and current user for demo). Existing profile permissions still apply. Review Case object and standard-field access, tab visibility and sharing. Use a low-privilege test user to check FLS and access to another user's case; document the results. Do not change org-wide defaults in a shared org.
+3. Setup > Flows > New Flow > Record-Triggered Flow. Object Case; trigger when created or updated; no entry conditions; optimize for Fast Field Updates (before save). Add Decision: Priority Equals High. High outcome Assignment: `$Record.Escalated__c` = True; default Assignment: `$Record.Escalated__c` = False. Save as `Case_Priority_Escalation`, debug on a test case, activate. This is a priority flag, not actual overdue escalation. The Apex trigger separately sets the due timestamp. Verify High -> true, Medium -> false, Low -> false and repeat update. Export the flow: `sf project retrieve start --metadata Flow:Case_Priority_Escalation --target-org crm-dev`.
+4. Setup > App Manager > New Lightning App, label Consulting Service CRM. Add Accounts, Contacts, Opportunities, Cases, Reports, Dashboards. Assign relevant profiles. Setup > Lightning App Builder > New App Page, drag Service Case Dashboard onto the page, Save and Activate. Add to the app navigation. Test loading, searching and refreshing.
+5. Use Data Import Wizard for Accounts/Contacts from `data/accounts.csv` (Accounts only). Map Account Name and Industry, select appropriate duplicate handling, review results. Cases are seeded by Apex; Data Import Wizard does not import Cases. Use Data Loader or CLI for bulk Case imports if desired.
+6. Reports > New Report > Cases. Create Cases by Priority and Cases by Status; group rows, include record count and save to a test folder. Create dashboard with both charts. Verify with seed data, then document report folder access.
+7. Agentforce (optional; depends on org entitlements): enable Agentforce in Setup if available. In Agentforce Builder create a test agent with a Service Case Lookup topic. Configure a read-only standard record query action if available, restrict scope to cases the agent user can access. Test with synthetic case subjects and verify permissions. No updates, emails or external actions. If unavailable, record the limitation rather than claiming deployment. Agent metadata differs by org; retrieve supported metadata after successful testing.
+8. Record screenshots, test results, limitations, and exact metadata retrieved. Review Git diff for credentials and org-specific sensitive information. Do not claim testing until performed.
+
+## Acceptance checklist
+- High / Medium / Low get 4 / 24 / 48 calendar-hour due timestamps, respectively. Priority changes recalculate from current time; ordinary edits preserve due time. This is a simplified SLA, not business-hours or entitlement management.
+- Validation rule blocks closing without category, allows closing with category.
+- Dashboard shows at most 50 accessible records; search is SOSL and may be subject to indexing delay.
+- Flow sets priority flag correctly. Reports aggregate the synthetic records. Test least privilege, including negative cases.
+- Apex test run passes and coverage is recorded. Agentforce tested only if available.

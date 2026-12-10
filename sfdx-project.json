@@ -1,0 +1,11 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    }
+  ],
+  "name": "salesforce-service-automation",
+  "namespace": "",
+  "sourceApiVersion": "64.0"
+}

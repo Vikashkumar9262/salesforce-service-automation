@@ -1,0 +1,12 @@
+<template>
+ <lightning-card title="Service Case Dashboard" icon-name="standard:case">
+  <div class="slds-p-around_medium">
+   <lightning-input label="Search cases (2+ characters)" value={keyword} onchange={handleChange}></lightning-input>
+   <lightning-button label="Search / Refresh" onclick={handleSearch} disabled={busy} class="slds-m-top_small"></lightning-button>
+   <template lwc:if={busy}><lightning-spinner alternative-text="Loading" size="small"></lightning-spinner></template>
+   <template lwc:if={error}><p role="alert" class="slds-text-color_error">{error}</p></template>
+   <p class="slds-m-vertical_small">Showing {count} cases (maximum 50)</p>
+   <lightning-datatable key-field="Id" data={rows} columns={columns} hide-checkbox-column></lightning-datatable>
+  </div>
+ </lightning-card>
+</template>

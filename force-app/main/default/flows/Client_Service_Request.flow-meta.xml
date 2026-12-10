@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <apiVersion>64.0</apiVersion>
+
+    <choices>
+        <name>High_Priority</name>
+        <choiceText>High</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>High</stringValue>
+        </value>
+    </choices>
+
+    <choices>
+        <name>Medium_Priority</name>
+        <choiceText>Medium</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Medium</stringValue>
+        </value>
+    </choices>
+
+    <choices>
+        <name>Low_Priority</name>
+        <choiceText>Low</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Low</stringValue>
+        </value>
+    </choices>
+
+    <choices>
+        <name>Support_Category</name>
+        <choiceText>Support</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Support</stringValue>
+        </value>
+    </choices>
+
+    <choices>
+        <name>Consulting_Category</name>
+        <choiceText>Consulting</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Consulting</stringValue>
+        </value>
+    </choices>
+
+    <description>
+        Screen Flow for creating client service requests
+        with automatic SLA calculation and follow-up tasks.
+    </description>
+
+    <interviewLabel>Client Service Request</interviewLabel>
+    <label>Client Service Request</label>
+
+    <processType>Flow</processType>
+
+    <recordCreates>
+
+        <name>Create_Service_Case</name>
+        <label>Create Service Case</label>
+
+        <locationX>176</locationX>
+        <locationY>300</locationY>
+
+        <connector>
+            <targetReference>Success_Screen</targetReference>
+        </connector>
+
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>Request_Subject</elementReference>
+            </value>
+        </inputAssignments>
+
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>Request_Description</elementReference>
+            </value>
+        </inputAssignments>
+
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <elementReference>Request_Priority</elementReference>
+            </value>
+        </inputAssignments>
+
+        <inputAssignments>
+            <field>Service_Category__c</field>
+            <value>
+                <elementReference>Request_Category</elementReference>
+            </value>
+        </inputAssignments>
+
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>New</stringValue>
+            </value>
+        </inputAssignments>
+
+        <inputAssignments>
+            <field>Origin</field>
+            <value>
+                <stringValue>Phone</stringValue>
+            </value>
+        </inputAssignments>
+
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+
+    </recordCreates>
+
+    <screens>
+
+        <name>Request_Form</name>
+        <label>Client Service Request Form</label>
+
+        <locationX>176</locationX>
+        <locationY>150</locationY>
+
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+
+        <connector>
+            <targetReference>Create_Service_Case</targetReference>
+        </connector>
+
+        <fields>
+            <name>Request_Subject</name>
+            <dataType>String</dataType>
+            <fieldText>Request Subject</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+
+        <fields>
+            <name>Request_Description</name>
+            <fieldText>Request Description</fieldText>
+            <fieldType>LargeTextArea</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+
+        <fields>
+            <name>Request_Priority</name>
+            <choiceReferences>Medium_Priority</choiceReferences>
+            <choiceReferences>High_Priority</choiceReferences>
+            <choiceReferences>Low_Priority</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Priority</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+
+        <fields>
+            <name>Request_Category</name>
+            <choiceReferences>Support_Category</choiceReferences>
+            <choiceReferences>Consulting_Category</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Service Category</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+
+    </screens>
+
+    <screens>
+
+        <name>Success_Screen</name>
+        <label>Request Submitted Successfully</label>
+
+        <locationX>176</locationX>
+        <locationY>450</locationY>
+
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+
+        <fields>
+            <name>Success_Message</name>
+            <fieldText>
+                &lt;h2&gt;Service Request Created Successfully!&lt;/h2&gt;
+                &lt;p&gt;Your case has been registered and its SLA deadline
+                has been calculated automatically.&lt;/p&gt;
+            </fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+
+    </screens>
+
+    <start>
+
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+
+        <connector>
+            <targetReference>Request_Form</targetReference>
+        </connector>
+
+    </start>
+
+    <status>Active</status>
+
+</Flow>

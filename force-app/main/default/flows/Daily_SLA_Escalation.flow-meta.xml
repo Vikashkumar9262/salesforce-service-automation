@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <apiVersion>64.0</apiVersion>
+
+    <decisions>
+
+        <name>Check_SLA_Breach</name>
+        <label>Check SLA Breach</label>
+
+        <locationX>176</locationX>
+        <locationY>200</locationY>
+
+        <defaultConnectorLabel>SLA Not Breached</defaultConnectorLabel>
+
+        <rules>
+
+            <name>SLA_Breached</name>
+            <conditionLogic>and</conditionLogic>
+
+            <conditions>
+                <leftValueReference>$Record.SLA_Due__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+
+            <conditions>
+                <leftValueReference>$Record.SLA_Due__c</leftValueReference>
+                <operator>LessThan</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDateTime</elementReference>
+                </rightValue>
+            </conditions>
+
+            <connector>
+                <targetReference>Escalate_Overdue_Case</targetReference>
+            </connector>
+
+            <label>SLA Breached</label>
+
+        </rules>
+
+    </decisions>
+
+    <description>
+        Automatically escalates open service cases with overdue SLA deadlines.
+    </description>
+
+    <interviewLabel>Daily SLA Escalation</interviewLabel>
+    <label>Daily SLA Escalation</label>
+
+    <processType>AutoLaunchedFlow</processType>
+
+    <recordUpdates>
+
+        <name>Escalate_Overdue_Case</name>
+        <label>Escalate Overdue Case</label>
+
+        <locationX>176</locationX>
+        <locationY>400</locationY>
+
+        <filterLogic>and</filterLogic>
+
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+
+        <inputAssignments>
+            <field>Escalated__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+
+        <object>Case</object>
+
+    </recordUpdates>
+
+    <start>
+
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+
+        <connector>
+            <targetReference>Check_SLA_Breach</targetReference>
+        </connector>
+
+        <filterLogic>and</filterLogic>
+
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+
+        <filters>
+            <field>Escalated__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+
+        <object>Case</object>
+
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-12-11</startDate>
+            <startTime>09:00:00.000Z</startTime>
+        </schedule>
+
+        <triggerType>Scheduled</triggerType>
+
+    </start>
+
+    <status>Active</status>
+
+</Flow>
